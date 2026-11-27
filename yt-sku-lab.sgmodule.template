@@ -1,0 +1,15 @@
+#!name=YouTube SKU Lab (Experimental)
+#!desc=JSON SKU candidate observer with optional exact mapping. No verified offer IDs. Replace BOTH script URLs before importing. Report: https://www.youtube.com/__yt_sku_lab__
+#!system=ios
+
+[Rule]
+AND,((DOMAIN,www.youtube.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT-NO-DROP
+AND,((DOMAIN,m.youtube.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT-NO-DROP
+AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT-NO-DROP
+
+[Script]
+yt-sku-observe = type=http-response,pattern=^https:\/\/(?:www\.youtube\.com|m\.youtube\.com|youtubei\.googleapis\.com)\/(?!__yt_sku_lab__(?:\/)?(?:\?|$)),requires-body=1,max-size=2097152,script-path=__SCRIPT_HTTPS_URL__
+yt-sku-report = type=http-request,pattern=^https:\/\/www\.youtube\.com\/__yt_sku_lab__\/?(?:\?.*)?$,script-path=__SCRIPT_HTTPS_URL__
+
+[MITM]
+hostname = %APPEND% www.youtube.com, m.youtube.com, youtubei.googleapis.com
